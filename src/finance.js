@@ -1,42 +1,17 @@
 // Aqary Hub - Open Source Financial Utilities
 // All monetary amounts are expressed in integer minor units.
+// Backward compatible: calculateBalance and allocatePayment keep their
+// original signatures and return shapes. allocatePayment now also sorts
+// dues FIFO by dueDate (oldest first) when a date is present, validates
+// the dues array and each due, and reports totalPaid / totalOutstanding.
+import { assertNonNegativeAmount } from './money.js';
 
-function validateAmount(amount) {
-    if (!Number.isSafeInteger(amount) || amount < 0) {
-        throw new Error("Invalid monetary amount");
-    }
-}
+export { calculateBalance } from './balance.js';
+export { allocatePayment } from './allocation.js';
+export { calculateBalance as calcBalance } from './balance.js';
+export { allocatePayment as allocate } from './allocation.js';
 
-export function calculateBalance(totalDues, totalPayments) {
-    validateAmount(totalDues);
-    validateAmount(totalPayments);
-
-    return {
-        outstanding: Math.max(0, totalDues - totalPayments),
-        credit: Math.max(0, totalPayments - totalDues)
-    };
-}
-
-export function allocatePayment(payment, dues) {
-    validateAmount(payment);
-
-    let remaining = payment;
-
-    const allocations = dues.map(due => {
-        validateAmount(due.amount);
-
-        const paid = Math.min(remaining, due.amount);
-        remaining -= paid;
-
-        return {
-            ...due,
-            paid,
-            outstanding: due.amount - paid
-        };
-    });
-
-    return {
-        allocations,
-        remainingCredit: remaining
-    };
+/** Original internal helper, kept for compatibility: throws on invalid amounts. */
+export function validateAmount(amount) {
+  assertNonNegativeAmount(amount, 'amount');
 }

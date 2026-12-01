@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- CI: update `actions/checkout` and `actions/setup-node` from v4 to v7
+  (latest stable majors, verified against the official GitHub release
+  pages: checkout v7.0.1, setup-node v7.1.0); add minimal top-level
+  workflow permissions (`contents: read`). Test matrix unchanged
+  (Node 20/22/24) and job names unchanged, to match the branch
+  protection ruleset's required status checks. Note: Node 20 reached
+  end of life on 30 April 2026 — dropping it is a follow-up once the
+  ruleset's required checks are updated.
+
 ## [0.1.0] — Unreleased
 
 ### Added

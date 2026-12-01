@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check every JS file
+        run: npm run check
+      - name: Run tests with coverage
+        run: npm run test:coverage
+      - name: Verify zero runtime dependencies
+        run: |
+          node -e "const p=require('./package.json'); if (Object.keys(p.dependencies||{}).length) { console.error('runtime dependencies found'); process.exit(1); } console.log('zero runtime dependencies: ok');"
+      - name: Secret scan (no credentials in source files)
+        run: |
+          if grep -RInE --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github \
+            -e '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' \
+            -e 'ghp_[A-Za-z0-9]{36}' \
+            -e 'AKIA[0-9A-Z]{16}' \
+            -e 'apiKey["'"'"']?[[:space:]]*[:=]' \
+            src test docs README.md package.json; then
+            echo 'secret-like pattern found - investigate before merging'
+            exit 1
+          fi
+          echo 'secret scan: clean'

@@ -14,8 +14,9 @@ precision. Decimal user input is parsed character-by-character
 
 ## 3. FIFO allocation
 A payment is applied to the oldest due first. "Oldest" means earliest
-`dueDate`; dues without a date come after dated dues; ties break by `id`,
-then original order. This matches the common owners'-union rule that a
+`dueDate`; dues without a date come after dated dues; ties keep the
+caller's original order (a stable sort, so undated dues are paid in
+input order, exactly as the original implementation did). This matches the common owners'-union rule that a
 payment settles the oldest overdue months first and any excess counts as
 advance/credit. Invariant (tested): `totalPaid + remainingCredit === payment`
 and the sum of allocations' `outstanding` equals the dues' unpaid total.

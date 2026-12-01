@@ -8,7 +8,9 @@ in GitHub issues, not in private.
 - [x] Integer minor-unit money, balance, FIFO allocation
 - [x] Fees, penalties, expenses, budget, reporting, validation,
       reconciliation, periods, i18n (en/ar)
-- [x] TypeScript definitions, 44 tests, ~99.5% line coverage
+- [x] TypeScript definitions, 73 tests, 100% line/branch/function coverage
+- [x] Deterministic invariant tests (allocation conservation, FIFO order
+      over all input permutations, money round-trips, penalty caps)
 - [x] Docs in English and Arabic, CI, Dependabot, templates
 - [ ] Review, merge to `main`, tag `v0.1.0` (maintainer decision)
 
@@ -22,8 +24,10 @@ in GitHub issues, not in private.
 
 ## 0.3.0 — Assurance
 
-- [ ] Property-based tests for allocation/money invariants (e.g. allocated
-      + credit always equals payment; split shares always sum exactly)
+- [x] Property-based (deterministic invariant) tests for
+      allocation/money — done in 0.1.0 (`test/invariants.test.js`):
+      allocation conservation, FIFO order over all permutations,
+      money round-trips, penalty caps, pro-rata identities
 - [ ] Published npm package `@aqaryhub/finance-toolkit` (only after
       maintainer approval — never automatic)
 - [ ] Example integrations: a small demo app (separate repo/folder) that

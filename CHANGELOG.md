@@ -35,8 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locale-aware money/month formatting.
 - TypeScript definitions (`src/index.d.ts`) and public entry point
   (`src/index.js`).
-- 44 `node:test` tests (no test-framework dependency); 99.5% line
-  coverage of `src/` (see test report in the PR).
+- 73 `node:test` tests (no test-framework dependency), including
+  deterministic invariant/property tests (allocation conservation,
+  FIFO order over all input permutations, money round-trips, penalty
+  caps, pro-rata identities); 100% line, branch and function coverage
+  of `src/` as measured by `npm run test:coverage`.
 - Repository: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, ROADMAP,
   GitHub Actions CI (Node 20/22/24), Dependabot, issue/PR templates,
   English and Arabic documentation under `docs/`.
@@ -44,6 +47,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `allocatePayment` no longer depends on caller-provided due order;
   it sorts FIFO by due date and validates every due.
+- FIFO tie-break corrected to a stable sort: dues with the same due
+  date (or no date) now keep the caller's input order instead of
+  being reordered by `id`. This restores the original implementation's
+  behaviour for undated dues and is covered by a regression test.
+- Integer-overflow hardening (final audit): totals in `budgetSummary`,
+  `buildStatement` (closing balance), `ageingReport` (bucket totals),
+  `summaryReport` (per-period totals), `reconcile` (expected/actual
+  totals), `totalsByCategory` / `totalsByPeriod` and `totalDues` now
+  use checked addition (`addAmounts` / `sumAmounts`) and throw past
+  `Number.MAX_SAFE_INTEGER` instead of silently returning an imprecise
+  double. Regression tests included.
 - `monthlyFee` rejected fractional areas (e.g. 82.5 sqm) before the
   fractional-area path could run; fixed.
 

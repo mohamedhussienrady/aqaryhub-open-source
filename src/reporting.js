@@ -1,7 +1,7 @@
 // Aqary Hub — reporting.js
 // Financial statements, ageing and summary reports (pure functions,
 // synthetic-data friendly). Integer minor units throughout.
-import { assertNonNegativeAmount, sumAmounts } from './money.js';
+import { addAmounts, assertNonNegativeAmount, subtractAmounts, sumAmounts } from './money.js';
 import { daysBetween, periodKey, toUTCDate } from './periods.js';
 import { totalsByCategory } from './expenses.js';
 
@@ -11,7 +11,9 @@ export function buildStatement({ openingBalance = 0, dues = [], payments = [], e
   const totalDues = sumAmounts(dues.map((d, i) => assertNonNegativeAmount(d?.amount, `dues[${i}].amount`)));
   const totalPayments = sumAmounts(payments.map((p, i) => assertNonNegativeAmount(p?.amount, `payments[${i}].amount`)));
   const totalExpenses = totalsByCategory(expenses).grandTotal;
-  const closingBalance = openingBalance + totalPayments - totalExpenses;
+  // Checked arithmetic: a closing balance past the safe-integer range
+  // throws instead of silently returning an imprecise double.
+  const closingBalance = subtractAmounts(addAmounts(openingBalance, totalPayments), totalExpenses);
   const outstanding = Math.max(0, totalDues - totalPayments);
   return { period, openingBalance, totalDues, totalPayments, totalExpenses, outstanding, closingBalance };
 }
@@ -35,10 +37,10 @@ export function ageingReport(dues, asOfDate) {
       else if (days > 30) bucket = '31-60';
       else if (days > 0) bucket = '1-30';
     }
-    buckets[bucket] += outstanding;
+    buckets[bucket] = addAmounts(buckets[bucket], outstanding); // checked: throws past the safe-integer range
     return { ...d, outstanding, bucket, daysOverdue: d.dueDate ? Math.max(0, daysBetween(d.dueDate, asOf)) : 0 };
   });
-  const totalOutstanding = Object.values(buckets).reduce((a, b) => a + b, 0);
+  const totalOutstanding = sumAmounts(Object.values(buckets));
   return { asOf: asOf.toISOString().slice(0, 10), buckets, totalOutstanding, lines };
 }
 
@@ -47,12 +49,12 @@ export function summaryReport({ dues = [], payments = [], expenses = [] } = {}) 
   const byPeriod = {};
   for (const d of dues) {
     if (d.period) byPeriod[d.period] = byPeriod[d.period] ?? { dues: 0, payments: 0 };
-    if (d.period) byPeriod[d.period].dues += d.amount;
+    if (d.period) byPeriod[d.period].dues = addAmounts(byPeriod[d.period].dues, d.amount);
   }
   for (const p of payments) {
     const key = p.period ?? (p.date ? periodKey(p.date) : 'undated');
     byPeriod[key] = byPeriod[key] ?? { dues: 0, payments: 0 };
-    byPeriod[key].payments += p.amount;
+    byPeriod[key].payments = addAmounts(byPeriod[key].payments, p.amount);
   }
   return { ...statement, byPeriod, expenseBreakdown: totalsByCategory(expenses).byCategory };
 }

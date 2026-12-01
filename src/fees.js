@@ -1,6 +1,6 @@
 // Aqary Hub — fees.js
 // Monthly maintenance-fee calculations. Integer minor units throughout.
-import { assertNonNegativeAmount, multiplyAmount } from './money.js';
+import { assertNonNegativeAmount, multiplyAmount, sumAmounts } from './money.js';
 import { daysInMonth, toUTCDate } from './periods.js';
 
 export function monthlyFee({ baseFee, perSquareMetre = 0, areaSqm = 0, fixedExtras = 0 } = {}) {
@@ -51,8 +51,8 @@ export function buildDue({ id, unitId, period, amount, dueDate }) {
   return due;
 }
 
-/** Total of a list of dues. */
+/** Total of a list of dues (checked: throws past the safe-integer range). */
 export function totalDues(dues) {
   if (!Array.isArray(dues)) throw new TypeError('dues must be an array');
-  return dues.reduce((s, d, i) => s + assertNonNegativeAmount(d?.amount, `dues[${i}].amount`), 0);
+  return sumAmounts(dues.map((d, i) => assertNonNegativeAmount(d?.amount, `dues[${i}].amount`)));
 }

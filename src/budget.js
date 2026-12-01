@@ -1,6 +1,6 @@
 // Aqary Hub — budget.js
 // Budget vs actual, variance in minor units and basis points.
-import { assertNonNegativeAmount, assertSafeAmount, multiplyAmount } from './money.js';
+import { assertNonNegativeAmount, assertSafeAmount, multiplyAmount, sumAmounts } from './money.js';
 
 export function budgetVariance(budget, actual) {
   assertNonNegativeAmount(budget, 'budget');
@@ -20,7 +20,9 @@ export function budgetSummary(budgets, actualsByCategory) {
     const actual = actualsByCategory[b.category] ?? 0;
     return { category: b.category, ...budgetVariance(b.amount, actual) };
   });
-  const totalBudget = lines.reduce((s, l) => s + l.budget, 0);
-  const totalActual = lines.reduce((s, l) => s + l.actual, 0);
+  // Totals use sumAmounts so a total past the safe-integer range throws
+  // instead of silently returning an imprecise double.
+  const totalBudget = sumAmounts(lines.map((l) => l.budget));
+  const totalActual = sumAmounts(lines.map((l) => l.actual));
   return { lines, ...budgetVariance(totalBudget, totalActual) };
 }

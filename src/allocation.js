@@ -1,6 +1,8 @@
 // Aqary Hub — allocation.js
 // FIFO payment allocation: a payment is applied to the OLDEST due first
-// (by dueDate, then id, then original order). Any remainder is credit.
+// (by dueDate; ties keep the caller's original order — a stable sort, so
+// undated dues are paid in input order, as the original implementation
+// did). Any remainder is credit.
 // All amounts are integer minor units; allocation is deterministic.
 import { assertNonNegativeAmount } from './money.js';
 import { toUTCDate } from './periods.js';
@@ -24,10 +26,7 @@ export function sortDuesFIFO(dues) {
     if (a.dueTime !== null && b.dueTime !== null && a.dueTime !== b.dueTime) return a.dueTime - b.dueTime;
     if (a.dueTime !== null && b.dueTime === null) return -1;
     if (a.dueTime === null && b.dueTime !== null) return 1;
-    const ai = String(a.due.id ?? '');
-    const bi = String(b.due.id ?? '');
-    if (ai !== bi) return ai < bi ? -1 : 1;
-    return a.index - b.index;
+    return a.index - b.index; // same date (or both undated): input order
   });
   return norm.map((n) => n.due);
 }

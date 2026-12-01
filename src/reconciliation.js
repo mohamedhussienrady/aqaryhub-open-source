@@ -2,7 +2,7 @@
 // Match actual transactions against expected ones (by id, then by
 // amount+date). Reports matched pairs, unmatched items and the total
 // discrepancy in minor units.
-import { assertNonNegativeAmount } from './money.js';
+import { assertNonNegativeAmount, sumAmounts } from './money.js';
 import { toUTCDate } from './periods.js';
 
 function keyOf(tx) {
@@ -30,6 +30,10 @@ export function reconcile({ expected = [], actual = [] } = {}) {
   const unmatchedExpected = [];
   for (const exp of expected) {
     let hit = null;
+    // Intentional: an id match means "the same transaction", even if the
+    // amounts differ — the difference then surfaces in `discrepancy` and
+    // `isBalanced` stays false until the totals agree. Key matching below
+    // does require amount + date + unit to agree.
     if (exp.id && actualById.has(String(exp.id)) && !used.has(actualById.get(String(exp.id)).index)) {
       hit = actualById.get(String(exp.id));
     } else {
@@ -40,8 +44,10 @@ export function reconcile({ expected = [], actual = [] } = {}) {
     else unmatchedExpected.push(exp);
   }
   const unmatchedActual = actual.filter((_, i) => !used.has(i));
-  const expectedTotal = expected.reduce((s, e) => s + e.amount, 0);
-  const actualTotal = actual.reduce((s, a) => s + a.amount, 0);
+  // Checked totals: a total past the safe-integer range throws instead of
+  // silently returning an imprecise double.
+  const expectedTotal = sumAmounts(expected.map((e) => e.amount));
+  const actualTotal = sumAmounts(actual.map((a) => a.amount));
   return {
     matched, unmatchedExpected, unmatchedActual,
     expectedTotal, actualTotal, discrepancy: actualTotal - expectedTotal,

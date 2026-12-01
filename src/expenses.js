@@ -1,6 +1,6 @@
 // Aqary Hub — expenses.js
 // Expense categorisation and totals. Integer minor units throughout.
-import { assertNonNegativeAmount, sumAmounts } from './money.js';
+import { addAmounts, assertNonNegativeAmount, sumAmounts } from './money.js';
 import { periodKey, toUTCDate } from './periods.js';
 
 export const EXPENSE_CATEGORIES = Object.freeze([
@@ -29,8 +29,9 @@ export function totalsByCategory(expenses) {
   let grandTotal = 0;
   expenses.forEach((e, i) => {
     validateExpense(e, i);
-    totals[e.category] += e.amount;
-    grandTotal += e.amount;
+    // Checked addition: a total past the safe-integer range throws.
+    totals[e.category] = addAmounts(totals[e.category], e.amount);
+    grandTotal = addAmounts(grandTotal, e.amount);
   });
   return { byCategory: totals, grandTotal };
 }
@@ -41,7 +42,7 @@ export function totalsByPeriod(expenses) {
   expenses.forEach((e, i) => {
     validateExpense(e, i);
     const key = e.date ? periodKey(e.date) : 'undated';
-    byPeriod[key] = (byPeriod[key] ?? 0) + e.amount;
+    byPeriod[key] = addAmounts(byPeriod[key] ?? 0, e.amount);
   });
   return byPeriod;
 }

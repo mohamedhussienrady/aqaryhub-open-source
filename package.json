@@ -1,0 +1,54 @@
+{
+  "author": "Aqary Hub",
+  "bugs": {
+    "url": "https://github.com/mohamedhussienrady/aqaryhub-open-source/issues"
+  },
+  "dependencies": {},
+  "description": "Open-source financial management utilities for residential communities and homeowners' associations: integer minor-unit money, FIFO payment allocation, maintenance fees, late penalties, expenses, budgets, reporting, reconciliation and Arabic/English localisation. Zero runtime dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "default": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./finance": {
+      "default": "./src/finance.js",
+      "types": "./src/index.d.ts"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/mohamedhussienrady/aqaryhub-open-source",
+  "keywords": [
+    "finance",
+    "homeowners-association",
+    "property-management",
+    "fifo",
+    "payments",
+    "maintenance-fees",
+    "arabic",
+    "i18n",
+    "money"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "@aqaryhub/finance-toolkit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohamedhussienrady/aqaryhub-open-source.git"
+  },
+  "scripts": {
+    "check": "node --check src/index.js && for f in src/*.js test/*.test.js; do node --check \"$f\" || exit 1; done",
+    "lint": "npm run check",
+    "test": "node --test test/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage test/*.test.js"
+  },
+  "type": "module",
+  "types": "./src/index.d.ts",
+  "version": "0.1.0"
+}
